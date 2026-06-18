@@ -1,0 +1,69 @@
+gestdoc-app/
+├── src/main/java/com/ufps/gestdoc/
+│   ├── model/
+│   │   ├── Usuario.java
+│   │   ├── Documento.java
+│   │   ├── Flujo.java
+│   │   ├── Firma.java
+│   │   ├── HistorialDocumento.java
+│   │   └── EstadoFlujoDocumento.java
+│   │
+│   ├── repository/
+│   │   ├── UsuarioRepository.java
+│   │   ├── DocumentoRepository.java
+│   │   ├── FlujoRepository.java
+│   │   ├── FirmaRepository.java
+│   │   ├── HistorialDocumentoRepository.java
+│   │   └── EstadoFlujoDocumentoRepository.java
+│   │
+│   ├── service/
+│   │   ├── AuthService.java
+│   │   ├── DocumentoService.java
+│   │   ├── FlujoService.java
+│   │   ├── FirmaService.java
+│   │   └── EmailService.java
+│   │
+│   ├── controller/
+│   │   ├── AuthController.java
+│   │   ├── DocumentoController.java
+│   │   ├── FlujoController.java
+│   │   └── FirmaController.java
+│   │
+│   ├── config/
+│   │   └── SecurityConfig.java
+│   │
+│   ├── security/
+│   │   ├── JwtTokenProvider.java
+│   │   ├── JwtAuthenticationFilter.java
+│   │   ├── JwtAuthenticationEntryPoint.java
+│   │   └── CustomUserDetailsService.java
+│   │
+│   ├── exception/
+│   │   ├── GlobalExceptionHandler.java
+│   │   ├── ResourceNotFoundException.java
+│   │   ├── BadRequestException.java
+│   │   └── UnauthorizedException.java
+│   │
+│   ├── dto/
+│   │   ├── RegistroRequest.java
+│   │   ├── LoginRequest.java
+│   │   ├── LoginResponse.java
+│   │   ├── VerificacionDosFactoresRequest.java
+│   │   ├── UsuarioDTO.java
+│   │   └── ApiResponse.java
+│   │
+│   ├── util/
+│   │   └── CodigoVerificacionUtil.java
+│   │
+│   └── GestdocAppApplication.java
+│
+├── src/main/resources/
+│   ├── application.properties
+│   └── META-INF/
+│
+├── src/test/java/...
+│
+├── pom.xml
+├── README.md
+├── API_EXAMPLES.md
+└── HELP.md
