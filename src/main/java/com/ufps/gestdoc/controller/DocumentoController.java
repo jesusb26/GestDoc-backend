@@ -6,7 +6,10 @@ import com.ufps.gestdoc.model.HistorialDocumento;
 import com.ufps.gestdoc.service.DocumentoService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @RestController
@@ -65,15 +69,43 @@ public class DocumentoController {
         );
     }
 
+    @GetMapping("/{id}/descargar")
+    public ResponseEntity<byte[]> descargarDocumento(@PathVariable Long id) {
+        Documento documento = documentoService.obtenerDocumento(id);
+        byte[] contenido = documento.getContenido() != null ? documento.getContenido() : new byte[0];
+        String nombreArchivo = documento.getNombreArchivo() != null ? documento.getNombreArchivo() : "documento-" + id;
+        String tipoContenido = documento.getTipoContenido() != null ? documento.getTipoContenido() : MediaType.APPLICATION_OCTET_STREAM_VALUE;
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.parseMediaType(tipoContenido));
+        headers.setContentLength(contenido.length);
+        headers.setContentDisposition(ContentDisposition.attachment()
+                .filename(nombreArchivo, StandardCharsets.UTF_8)
+                .build());
+
+        return new ResponseEntity<>(contenido, headers, HttpStatus.OK);
+    }
+
     @GetMapping
-    public ResponseEntity<ApiResponse<List<Documento>>> obtenerMisDocumentos() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getName();
-        List<Documento> documentos = documentoService.obtenerDocumentosDelUsuario(email);
-        return new ResponseEntity<>(
-                new ApiResponse<>(true, "Documentos obtenidos", documentos),
-                HttpStatus.OK
-        );
+    public ResponseEntity<ApiResponse<List<Documento>>> obtenerMisDocumentos(
+            @RequestParam(required = false) String estado) {
+        try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            String email = auth.getName();
+            Documento.EstadoDocumento estadoDocumento = estado != null && !estado.isBlank()
+                    ? Documento.EstadoDocumento.valueOf(estado.toUpperCase())
+                    : null;
+            List<Documento> documentos = documentoService.obtenerDocumentosDelUsuario(email, estadoDocumento);
+            return new ResponseEntity<>(
+                    new ApiResponse<>(true, "Documentos obtenidos", documentos),
+                    HttpStatus.OK
+            );
+        } catch (IllegalArgumentException e) {
+            return new ResponseEntity<>(
+                    new ApiResponse<>(false, "Estado invalido"),
+                    HttpStatus.BAD_REQUEST
+            );
+        }
     }
 
     @PutMapping("/{id}/editar")
@@ -123,7 +155,7 @@ public class DocumentoController {
             );
         } catch (IllegalArgumentException e) {
             return new ResponseEntity<>(
-                    new ApiResponse<>(false, "Estado inválido"),
+                    new ApiResponse<>(false, "Estado invalido"),
                     HttpStatus.BAD_REQUEST
             );
         }

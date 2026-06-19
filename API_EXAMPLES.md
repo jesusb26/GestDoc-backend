@@ -62,40 +62,7 @@ curl -X POST http://localhost:8080/api/auth/login \
 ```json
 {
   "exito": true,
-  "mensaje": "Login exitoso. Verificación en dos factores requerida",
-  "datos": {
-    "token": "eyJhbGciOiJIUzUxMiJ9...",
-    "tipoToken": "Bearer",
-    "usuarioId": 1,
-    "email": "juan.perez@ufps.edu.co",
-    "nombre": "Juan",
-    "apellido": "Pérez",
-    "rol": "RECEPCIONISTA",
-    "requiereVerificacionDosFactores": true,
-    "codigoVerificacionEnviado": "Código enviado al email"
-  }
-}
-```
-
----
-
-### 1.3 Verificación en Dos Factores
-
-**Request:**
-```bash
-curl -X POST http://localhost:8080/api/auth/verificar-dos-factores \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "juan.perez@ufps.edu.co",
-    "codigo": "123456"
-  }'
-```
-
-**Response (200 OK):**
-```json
-{
-  "exito": true,
-  "mensaje": "Verificación exitosa",
+  "mensaje": "Login exitoso",
   "datos": {
     "token": "eyJhbGciOiJIUzUxMiJ9...",
     "tipoToken": "Bearer",
@@ -546,8 +513,9 @@ curl -X PUT http://localhost:8080/api/auth/perfil \
 
 - Todos los endpoints autenticados requieren el header: `Authorization: Bearer {JWT_TOKEN}`
 - Los tokens JWT expiran en 24 horas
-- Los códigos 2FA expiran en 10 minutos
 - Los tokens de firma expiran en 7 días
 - Cambiar estado requiere estar autenticado
 - Las operaciones administrativas requieren rol ADMINISTRADOR
+
+
 

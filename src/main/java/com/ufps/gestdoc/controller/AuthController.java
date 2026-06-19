@@ -5,7 +5,6 @@ import com.ufps.gestdoc.dto.LoginRequest;
 import com.ufps.gestdoc.dto.LoginResponse;
 import com.ufps.gestdoc.dto.RegistroRequest;
 import com.ufps.gestdoc.dto.UsuarioDTO;
-import com.ufps.gestdoc.dto.VerificacionDosFactoresRequest;
 import com.ufps.gestdoc.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -39,18 +38,7 @@ public class AuthController {
         log.info("Login solicitado para: {}", loginRequest.getEmail());
         LoginResponse loginResponse = authService.login(loginRequest);
         return new ResponseEntity<>(
-                new ApiResponse<>(true, "Login exitoso. Verificación en dos factores requerida", loginResponse),
-                HttpStatus.OK
-        );
-    }
-
-    @PostMapping("/verificar-dos-factores")
-    public ResponseEntity<ApiResponse<LoginResponse>> verificarDosFactores(
-            @Valid @RequestBody VerificacionDosFactoresRequest request) {
-        log.info("Verificación de dos factores para: {}", request.getEmail());
-        LoginResponse loginResponse = authService.verificarCodigoDosFactores(request.getEmail(), request.getCodigo());
-        return new ResponseEntity<>(
-                new ApiResponse<>(true, "Verificación exitosa", loginResponse),
+                new ApiResponse<>(true, "Login exitoso", loginResponse),
                 HttpStatus.OK
         );
     }

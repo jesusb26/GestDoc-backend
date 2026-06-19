@@ -8,7 +8,6 @@
 ### 1. **Autenticación y Seguridad**
 - Registro de usuarios con validación de datos
 - Login con email y contraseña
-- Autenticación en dos pasos (2FA) vía correo electrónico
 - Tokens JWT para sesiones seguras
 - Control de acceso basado en roles (RBAC)
 
@@ -35,7 +34,6 @@
 ### 5. **Módulo de Verificación y Firma Digital**
 - Generación de tokens únicos para firmar documentos
 - Firma digital con auditoría completa
-- Autenticación en dos pasos para firmantes
 - Registro de razones de rechazo
 - Tokens con fecha de expiración
 
@@ -109,7 +107,6 @@ La aplicación sigue una **arquitectura en capas**:
 ```
 POST /api/auth/registro                          - Registrar nuevo usuario
 POST /api/auth/login                             - Login con correo y contraseña
-POST /api/auth/verificar-dos-factores            - Verificar código 2FA
 GET  /api/auth/perfil                            - Obtener perfil del usuario
 PUT  /api/auth/perfil                            - Actualizar perfil del usuario
 ```
@@ -164,7 +161,6 @@ GET    /api/firmas/documento/{documentoId}           - Obtener firmas del docume
 
 - ✅ Registro de usuarios con validación
 - ✅ Autenticación con JWT
-- ✅ Autenticación en dos pasos vía correo
 - ✅ CRUD de documentos
 - ✅ Edición, descarga y compartición de documentos
 - ✅ Control de versiones automático
@@ -289,7 +285,7 @@ curl -X POST http://localhost:8080/api/auth/login \
   }'
 ```
 
-Respuesta incluye token JWT y requiere verificación 2FA.
+Respuesta incluye token JWT para consumir los endpoints protegidos.
 
 ### 3. Crear Documento
 ```bash
@@ -360,7 +356,6 @@ Este proyecto está bajo la licencia MIT. Ver el archivo LICENSE para más detal
 ## Notas Importantes
 
 - Los tokens JWT expiran en 24 horas por defecto
-- Los códigos de verificación en dos factores expiran en 10 minutos
 - Los tokens de firma expiran en 7 días
 - La base de datos H2 se reinicia al reiniciar la aplicación (desarrollo)
 - Para producción, utilizar PostgreSQL o MySQL
@@ -370,3 +365,5 @@ Este proyecto está bajo la licencia MIT. Ver el archivo LICENSE para más detal
 **Última actualización**: Junio 2026
 **Versión**: 0.0.1-SNAPSHOT
 **Estado**: En desarrollo
+
+

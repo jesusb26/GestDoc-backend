@@ -12,7 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -25,7 +24,7 @@ public class DocumentoService {
     private HistorialDocumentoRepository historialDocumentoRepository;
     private UsuarioRepository usuarioRepository;
 
-    public Documento crearDocumento(String emailUsuario, String titulo, String descripcion, 
+    public Documento crearDocumento(String emailUsuario, String titulo, String descripcion,
                                     String nombreArchivo, byte[] contenido, String tipoContenido) {
         Usuario usuario = usuarioRepository.findByEmail(emailUsuario)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
@@ -45,7 +44,7 @@ public class DocumentoService {
         Documento documentoGuardado = documentoRepository.save(documento);
         log.info("Documento creado: {} por usuario: {}", titulo, emailUsuario);
 
-        registrarHistorial(documentoGuardado, usuario, HistorialDocumento.TipoOperacion.CREACION, 
+        registrarHistorial(documentoGuardado, usuario, HistorialDocumento.TipoOperacion.CREACION,
                 "Documento creado");
 
         return documentoGuardado;
@@ -57,19 +56,28 @@ public class DocumentoService {
     }
 
     public List<Documento> obtenerDocumentosDelUsuario(String emailUsuario) {
+        return obtenerDocumentosDelUsuario(emailUsuario, null);
+    }
+
+    public List<Documento> obtenerDocumentosDelUsuario(String emailUsuario, Documento.EstadoDocumento estado) {
         Usuario usuario = usuarioRepository.findByEmail(emailUsuario)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+
+        if (estado != null) {
+            return documentoRepository.findDocumentosDelUsuarioOCompartidosPorEstado(usuario.getId(), estado);
+        }
+
         return documentoRepository.findDocumentosDelUsuarioOCompartidos(usuario.getId());
     }
 
-    public Documento editarDocumento(Long documentoId, String titulo, String descripcion, 
+    public Documento editarDocumento(Long documentoId, String titulo, String descripcion,
                                      byte[] contenido, String emailUsuario) {
         Documento documento = obtenerDocumento(documentoId);
         Usuario usuario = usuarioRepository.findByEmail(emailUsuario)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
 
         Integer versionAnterior = documento.getVersion();
-        
+
         documento.setTitulo(titulo);
         documento.setDescripcion(descripcion);
         if (contenido != null) {
@@ -80,16 +88,16 @@ public class DocumentoService {
         }
 
         Documento documentoActualizado = documentoRepository.save(documento);
-        log.info("Documento editado: {} versión: {}", titulo, documentoActualizado.getVersion());
+        log.info("Documento editado: {} version: {}", titulo, documentoActualizado.getVersion());
 
         registrarHistorial(documentoActualizado, usuario, HistorialDocumento.TipoOperacion.EDICION,
-                "Documento actualizado a versión " + documentoActualizado.getVersion(),
+                "Documento actualizado a version " + documentoActualizado.getVersion(),
                 versionAnterior, documentoActualizado.getVersion());
 
         return documentoActualizado;
     }
 
-    public void cambiarEstadoDocumento(Long documentoId, Documento.EstadoDocumento nuevoEstado, 
+    public void cambiarEstadoDocumento(Long documentoId, Documento.EstadoDocumento nuevoEstado,
                                       String emailUsuario) {
         Documento documento = obtenerDocumento(documentoId);
         Usuario usuario = usuarioRepository.findByEmail(emailUsuario)
@@ -124,8 +132,8 @@ public class DocumentoService {
         return historialDocumentoRepository.findByDocumentoIdOrderByFechaOperacionDesc(documentoId);
     }
 
-    private void registrarHistorial(Documento documento, Usuario usuario, 
-                                   HistorialDocumento.TipoOperacion tipoOperacion, 
+    private void registrarHistorial(Documento documento, Usuario usuario,
+                                   HistorialDocumento.TipoOperacion tipoOperacion,
                                    String descripcion) {
         registrarHistorial(documento, usuario, tipoOperacion, descripcion, null, null);
     }

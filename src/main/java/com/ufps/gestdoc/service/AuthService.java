@@ -9,7 +9,6 @@ import com.ufps.gestdoc.exception.ResourceNotFoundException;
 import com.ufps.gestdoc.model.Usuario;
 import com.ufps.gestdoc.repository.UsuarioRepository;
 import com.ufps.gestdoc.security.JwtTokenProvider;
-import com.ufps.gestdoc.util.CodigoVerificacionUtil;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -31,7 +30,6 @@ public class AuthService {
     private PasswordEncoder passwordEncoder;
     private AuthenticationManager authenticationManager;
     private JwtTokenProvider jwtTokenProvider;
-    private EmailService emailService;
 
     public UsuarioDTO registro(RegistroRequest registroRequest) {
         if (!registroRequest.getPassword().equals(registroRequest.getPasswordConfirm())) {
@@ -42,7 +40,7 @@ public class AuthService {
             throw new BadRequestException("El email ya está registrado");
         }
 
-        if (registroRequest.getDocumento() != null && 
+        if (registroRequest.getDocumento() != null &&
             usuarioRepository.existsByDocumento(registroRequest.getDocumento())) {
             throw new BadRequestException("El documento ya está registrado");
         }
@@ -58,7 +56,9 @@ public class AuthService {
         usuario.setCargo(registroRequest.getCargo());
         usuario.setRol(Usuario.Rol.RECEPCIONISTA);
         usuario.setActivo(true);
-        usuario.setVerificadoPorDosFactores(false);
+        usuario.setVerificadoPorDosFactores(true);
+        usuario.setCodigoDosFactores(null);
+        usuario.setFechaExpiracionDosFactores(null);
 
         Usuario usuarioGuardado = usuarioRepository.save(usuario);
         log.info("Usuario registrado exitosamente: {}", usuarioGuardado.getEmail());
@@ -78,49 +78,12 @@ public class AuthService {
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
 
         usuario.setUltimoAcceso(LocalDateTime.now());
-        usuarioRepository.save(usuario);
-
-        String token = jwtTokenProvider.generateToken(authentication);
-
-        String codigoDosFactores = CodigoVerificacionUtil.generarCodigo();
-        usuario.setCodigoDosFactores(codigoDosFactores);
-        usuario.setFechaExpiracionDosFactores(LocalDateTime.now().plusMinutes(10));
-        usuarioRepository.save(usuario);
-
-        emailService.enviarCodigoVerificacion(usuario.getEmail(), codigoDosFactores);
-        log.info("Código de verificación enviado a: {}", usuario.getEmail());
-
-        LoginResponse response = new LoginResponse();
-        response.setToken(token);
-        response.setUsuarioId(usuario.getId());
-        response.setEmail(usuario.getEmail());
-        response.setNombre(usuario.getNombre());
-        response.setApellido(usuario.getApellido());
-        response.setRol(usuario.getRol().toString());
-        response.setRequiereVerificacionDosFactores(true);
-        response.setCodigoVerificacionEnviado("Código enviado al email");
-
-        return response;
-    }
-
-    public LoginResponse verificarCodigoDosFactores(String email, String codigo) {
-        Usuario usuario = usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
-
-        if (!codigo.equals(usuario.getCodigoDosFactores())) {
-            throw new BadRequestException("Código de verificación inválido");
-        }
-
-        if (LocalDateTime.now().isAfter(usuario.getFechaExpiracionDosFactores())) {
-            throw new BadRequestException("Código de verificación expirado");
-        }
-
         usuario.setVerificadoPorDosFactores(true);
         usuario.setCodigoDosFactores(null);
         usuario.setFechaExpiracionDosFactores(null);
         usuarioRepository.save(usuario);
 
-        String token = jwtTokenProvider.generateTokenFromEmail(email);
+        String token = jwtTokenProvider.generateToken(authentication);
 
         LoginResponse response = new LoginResponse();
         response.setToken(token);
@@ -130,8 +93,8 @@ public class AuthService {
         response.setApellido(usuario.getApellido());
         response.setRol(usuario.getRol().toString());
         response.setRequiereVerificacionDosFactores(false);
+        response.setCodigoVerificacionEnviado(null);
 
-        log.info("Usuario verificado por dos factores: {}", email);
         return response;
     }
 
